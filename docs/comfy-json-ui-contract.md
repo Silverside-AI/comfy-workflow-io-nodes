@@ -40,6 +40,27 @@ The meanings live in [`VALUE_TYPES`](../api_nodes/common.py) in `api_nodes/commo
 - Append-only, per kind: add meanings at the end, or kinds to a meaning; never remove, rename, or take a kind away. ComfyUI rejects a saved value that is no longer in a node's list.
 - If a meaning changes, add a new one and treat the old one as legacy in the app; do not edit the list in place.
 
+### Bool: `none` or `enables`
+
+A Bool's `value_type` decides how Brand Brain shows it:
+
+- **`none`**: On/Off buttons. Both states are shown with labels, so they read as a choice between two ways of running: the user looks at both and picks one.
+- **`enables`**: a switch. It reads as turning on an extra: off is the normal state, and on adds something.
+
+**Leave it `none` (On/Off buttons) when:**
+
+- Both states are real options and neither is obviously the normal one. For example, Keep Original Audio: some jobs need it on, others off.
+- The setting changes the output a lot, so the user should make a deliberate choice rather than skip past it.
+- It's a main input in the composer, not an advanced one.
+- The state should be easy to read in a screenshot, a review or a handoff. Labeled buttons are clearer there than a switch's position.
+
+**Set `enables` (a switch) when:**
+
+- It's an optional step or add-on that's off by default, like Upscale Result, Add Grain or Suggest Prompt.
+- Most users never touch it, which often means it's in the advanced section.
+- Turning it on reveals more inputs. "Switch it on, more settings appear" is how people expect switches to behave.
+- Space is tight, since a switch is smaller.
+
 ## Exported JSON → `api_config`
 
 Each API node serializes its widgets into the API JSON `inputs`. The
