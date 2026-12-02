@@ -101,7 +101,7 @@ Same flow as the Brand Brain repos, except this one has only **`main`** (no
    branch (see [Releasing](#releasing)), upload its zip to
    `silverside-comfyui/brand-brain-dev`, and check the change there. When
    local testing already covers the change, skip this step.
-6. Once the PR is approved, merge it.
+6. Once Bugbot approves the PR, merge it.
 7. Run the release action from `main` (`patch` unless the change calls for
    `minor` or `major`).
 8. Roll the release out: upload its zip to the Comfy editor and runner, and
