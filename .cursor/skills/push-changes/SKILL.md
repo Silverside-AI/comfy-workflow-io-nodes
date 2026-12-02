@@ -10,6 +10,10 @@ description: >-
 
 Read [docs/comfy-json-ui-contract.md](../../../docs/comfy-json-ui-contract.md) for full context.
 
+## From change to release
+
+Follow the steps in the README's [Development](../../../README.md#development) section: change and test locally, open a PR, merge, run the release action from `main`, and roll the release out to Comfy and Brand Brain. An alpha tested in `silverside-comfyui/brand-brain-dev` before merging is optional: use one when local testing isn't enough to trust the change.
+
 ## Keep the saved-workflow fixtures up to date
 
 `tests/fixtures/` stands in for workflows already saved in prod, and CI runs `python3 tests/test_saved_workflows.py` on every pull request. Each node has its own file, `tests/fixtures/nodes/<NodeClass>.json`: saved instances of it, and its widgets and outputs in order.
