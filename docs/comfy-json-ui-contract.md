@@ -21,7 +21,7 @@ Input **classes** (Text, Int, Enum, …) name data types. They do not say how ch
 |----------------------------|------------------|-------------------------|
 | **Workflow IO Multi Enum Input** (or `multiple: true` on the mapping) | Several options at once | Multi picker |
 | `separator` | How the downstream node splits the string value | How to join picks when calling the API |
-| `value_type` (e.g. `aspect_ratio`, `strength`) | What each option, or a number, **means** | Which control to use (e.g. ratio shapes instead of plain labels; a slider for a strength) |
+| `value_type` (e.g. `aspect_ratio`, `strength`) | What each option, a number or a Bool **means** | Which control to use (e.g. ratio shapes instead of plain labels; a slider for a strength; a switch for a Bool that `enables` a step) |
 
 Do **not** add to Workflow IO nodes: grid area names, Svelte widget ids, colours, or CSS hints.
 
@@ -29,14 +29,14 @@ Do **not** add to Workflow IO nodes: grid area names, Svelte widget ids, colours
 
 ## `value_type` vocabulary
 
-`value_type` says what a value means, so Brand Brain can show it appropriately. It's an optional widget (default `none`) on Enum, Multi Enum, Int and Float nodes: on an Enum it says what each option means; on a number, what the value means.
+`value_type` says what a value means, so Brand Brain can show it appropriately. It's an optional widget (default `none`) on Enum, Multi Enum, Int, Float and Bool nodes: on an Enum it says what each option means; on a number or a Bool, what the value means.
 
-The meanings live in [`VALUE_TYPES`](../api_nodes/common.py) in `api_nodes/common.py`, the single list to read or add to. Each entry gives the **kinds** of value it applies to (`enum`, `int`, `float`) and what it says, and a node's dropdown offers only the meanings for its kind.
+The meanings live in [`VALUE_TYPES`](../api_nodes/common.py) in `api_nodes/common.py`, the single list to read or add to. Each entry gives the **kinds** of value it applies to (`enum`, `int`, `float`, `bool`) and what it says, and a node's dropdown offers only the meanings for its kind.
 
 **Rules**
 
 - A meaning describes the value, never the widget: `strength`, not "slider". Brand Brain picks the control.
-- Filter by kind, never by node. A new input declares its kind (`enum`, `int`, `float`); don't give a node class its own list or ask authors to pick a type. `VALUE_TYPES` grows with meanings, not with nodes.
+- Filter by kind, never by node. A new input declares its kind (`enum`, `int`, `float`, `bool`); don't give a node class its own list or ask authors to pick a type. `VALUE_TYPES` grows with meanings, not with nodes.
 - Append-only, per kind: add meanings at the end, or kinds to a meaning; never remove, rename, or take a kind away. ComfyUI rejects a saved value that is no longer in a node's list.
 - If a meaning changes, add a new one and treat the old one as legacy in the app; do not edit the list in place.
 

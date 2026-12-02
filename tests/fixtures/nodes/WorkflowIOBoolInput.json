@@ -7,12 +7,15 @@
     "example",
     "advanced",
     "group",
-    "order"
+    "order",
+    "value_type"
   ],
   "outputs": [
     "BOOLEAN"
   ],
   "saved": {
-    "defaults": {"param_name": "", "value": false, "required": true, "description": "", "example": "", "advanced": false, "group": "", "order": 0}
+    "defaults": {"param_name": "", "value": false, "required": true, "description": "", "example": "", "advanced": false, "group": "", "order": 0},
+    "value_type=none": {"param_name": "", "value": false, "required": true, "description": "", "example": "", "advanced": false, "group": "", "order": 0, "value_type": "none"},
+    "value_type=enables": {"param_name": "", "value": false, "required": true, "description": "", "example": "", "advanced": false, "group": "", "order": 0, "value_type": "enables"}
   }
 }

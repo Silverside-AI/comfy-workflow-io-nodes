@@ -30,7 +30,7 @@ Docs: [Vision](docs/vision.md) ·
 | Text Input | STRING | single/multi-line |
 | Int Input | INT | min/max/step; optional `value_type` |
 | Float Input | FLOAT | min/max/step; optional `value_type` |
-| Bool Input | BOOLEAN | |
+| Bool Input | BOOLEAN | optional `value_type` |
 | Enum Input | STRING | `options` → API enum allowlist; optional `value_type` |
 | Multi Enum Input | STRING | several `options`, joined by `separator` (default `,`); optional `value_type` |
 | Seed Input | INT | `randomize_if_omitted` |

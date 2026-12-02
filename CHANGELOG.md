@@ -9,6 +9,10 @@ the git log.
 A date here isn't a deploy date: the runner and editor run whatever `main` was
 when their image was built.
 
+## 2026-12-02
+
+- Bool Input: optional `value_type` (`none` or `enables`: the Bool turns a step of the workflow on or off, so Brand Brain can show it as a switch). Saved workflows unaffected. ([#20](https://github.com/Silverside-AI/comfy-workflow-io-nodes/pull/20))
+
 ## 2026-11-23
 
 - Video Input: `max_frame` renamed to `max_length` (same meaning). `max_frame` never reached prod, so no saved workflow uses it. ([#18](https://github.com/Silverside-AI/comfy-workflow-io-nodes/pull/18))
