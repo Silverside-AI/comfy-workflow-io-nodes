@@ -42,24 +42,11 @@ The meanings live in [`VALUE_TYPES`](../api_nodes/common.py) in `api_nodes/commo
 
 ### Bool: `none` or `enables`
 
-A Bool's `value_type` decides how Brand Brain shows it:
+`enables` says the Bool switches on an optional extra: off is the normal state. `none` says both states are real ways of running. Brand Brain can use this to pick a control (e.g. a switch for `enables`, labelled On/Off buttons for `none`), but that's its decision.
 
-- **`none`**: On/Off buttons. Both states are shown with labels, so they read as a choice between two ways of running: the user looks at both and picks one.
-- **`enables`**: a switch. It reads as turning on an extra: off is the normal state, and on adds something.
+**Set `enables` when** it's an optional step or add-on that's off by default (Upscale Result, Add Grain, Suggest Prompt), most users never touch it, or turning it on brings in more inputs.
 
-**Leave it `none` (On/Off buttons) when:**
-
-- Both states are real options and neither is obviously the normal one. For example, Keep Original Audio: some jobs need it on, others off.
-- The setting changes the output a lot, so the user should make a deliberate choice rather than skip past it.
-- It's a main input in the composer, not an advanced one.
-- The state should be easy to read in a screenshot, a review or a handoff. Labeled buttons are clearer there than a switch's position.
-
-**Set `enables` (a switch) when:**
-
-- It's an optional step or add-on that's off by default, like Upscale Result, Add Grain or Suggest Prompt.
-- Most users never touch it, which often means it's in the advanced section.
-- Turning it on reveals more inputs. "Switch it on, more settings appear" is how people expect switches to behave.
-- Space is tight, since a switch is smaller.
+**Leave `none` when** neither state is obviously the normal one (Keep Original Audio: some jobs need it on, others off), or the choice changes the output a lot and should be made deliberately.
 
 ## Exported JSON → `api_config`
 
