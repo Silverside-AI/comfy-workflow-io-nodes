@@ -40,6 +40,14 @@ The meanings live in [`VALUE_TYPES`](../api_nodes/common.py) in `api_nodes/commo
 - Append-only, per kind: add meanings at the end, or kinds to a meaning; never remove, rename, or take a kind away. ComfyUI rejects a saved value that is no longer in a node's list.
 - If a meaning changes, add a new one and treat the old one as legacy in the app; do not edit the list in place.
 
+### Bool: `none` or `enables`
+
+`enables` says the Bool switches on an optional extra: off is the normal state. `none` says both states are real ways of running. Brand Brain can use this to pick a control (e.g. a switch for `enables`, labelled On/Off buttons for `none`), but that's its decision.
+
+**Set `enables` when** it's an optional step or add-on that's off by default (Upscale Result, Add Grain, Suggest Prompt), most users never touch it, or turning it on brings in more inputs.
+
+**Leave `none` when** neither state is obviously the normal one (Keep Original Audio: some jobs need it on, others off), or the choice changes the output a lot and should be made deliberately.
+
 ## Exported JSON → `api_config`
 
 Each API node serializes its widgets into the API JSON `inputs`. The
