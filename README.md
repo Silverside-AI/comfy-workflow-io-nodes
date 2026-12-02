@@ -104,8 +104,11 @@ Same flow as the Brand Brain repos, except this one has only **`main`** (no
 6. Once Bugbot approves the PR, merge it.
 7. Run the release action from `main` (`patch` unless the change calls for
    `minor` or `major`).
-8. Roll the release out: upload its zip to the Comfy editor and runner, and
-   bump the pinned contract tag in Brand Brain if the contract changed.
+8. Roll the release out: upload its zip to the Comfy editor and runner, and,
+   if the contract changed, copy the release's `workflow-io-contract.ts` over
+   `src/lib/workflow-io/contract.generated.ts` in
+   [LoRA-forge](https://github.com/Silverside-AI/LoRA-forge) (a PR into
+   `develop`).
 
 ## Releasing
 
@@ -114,13 +117,14 @@ creates a GitHub Release with two files:
 
 - `comfy-workflow-io-nodes-<version>.zip`: the node pack to upload to Comfy.
 - `workflow-io-contract.ts`: the TypeScript contract generated from the nodes
-  (`scripts/generate_workflow_io_contract.py`), which Brand Brain pins by tag.
+  (`scripts/generate_workflow_io_contract.py`). Brand Brain keeps a copy of it
+  at `src/lib/workflow-io/contract.generated.ts`; its header names the
+  release it came from.
 
 | `release` | Run from | Result |
 |-----------|----------|--------|
 | `alpha` | any branch | Pre-release `alpha-<branch>`, versioned `<latest>+alpha.<branch>.<sha>`. Replaced on each run, linked in a comment on the branch's PR, deleted when the PR closes (**Alpha cleanup**). |
 | `patch` (default) / `minor` / `major` | `main` only | Bumps the latest `v*` tag (`v0.1.0` → `v0.1.1` for a patch) and creates that release with generated notes. |
 
-The run summary links the zip and contract. After a release, upload the zip to
-the editor and runner, and bump the pinned contract tag in Brand Brain if the
-contract changed.
+The run summary links the zip and contract. After a release, roll it out as in
+step 8 of [Development](#development).
