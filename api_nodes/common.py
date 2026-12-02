@@ -41,11 +41,12 @@ NODE_SCHEMA = "1"
 # longer in that node's list. Order doesn't break saved values, it just keeps
 # the dropdowns stable.
 VALUE_TYPES = {
-    "none": (("enum", "int", "float"), "no particular meaning"),
+    "none": (("enum", "int", "float", "bool"), "no particular meaning"),
     "aspect_ratio": (("enum",), "ratios like 16:9, drawn as shapes"),
     "strength": (("int", "float"), "an amount judged by eye between min and max"),
     "degrees": (("int", "float"), "an angle in degrees"),
     "frame_count": (("int",), "an exact number of video frames"),
+    "enables": (("bool",), "turns a step of the workflow on or off"),
 }
 
 
@@ -57,8 +58,8 @@ def value_types_for(kind: str) -> list:
 def value_type_widget(kind: str) -> dict:
     """The optional ``value_type`` widget, for a node's ``optional`` section.
 
-    ``kind`` is the node's kind of value (``enum``, ``int`` or ``float``); the
-    dropdown lists only the meanings that apply to it. Optional so workflows
+    ``kind`` is the node's kind of value (``enum``, ``int``, ``float`` or
+    ``bool``); the dropdown lists only the meanings that apply to it. Optional so workflows
     saved before a node had it keep passing ComfyUI's validation; a missing
     value means ``none``.
     """

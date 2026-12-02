@@ -94,7 +94,8 @@ class WorkflowIOFloatInput(_WorkflowIOInputBase):
 
 
 class WorkflowIOBoolInput(_WorkflowIOInputBase):
-    """Boolean parameter."""
+    """Boolean parameter. The optional ``value_type`` says what the value means
+    (see ``common.VALUE_TYPES``)."""
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -103,7 +104,8 @@ class WorkflowIOBoolInput(_WorkflowIOInputBase):
                 "param_name": meta_widgets()["param_name"],
                 "value": ("BOOLEAN", {"default": False}),
                 **{k: v for k, v in meta_widgets().items() if k != "param_name"},
-            }
+            },
+            "optional": value_type_widget("bool"),
         }
 
     RETURN_TYPES = ("BOOLEAN",)

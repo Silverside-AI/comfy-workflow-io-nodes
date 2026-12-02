@@ -38,6 +38,7 @@ GENERATOR_VERSION = "1"
 SEMANTIC_EXPORT_FIELDS: dict[str, list[str]] = {
     "WorkflowIOIntInput": ["value_type"],
     "WorkflowIOFloatInput": ["value_type"],
+    "WorkflowIOBoolInput": ["value_type"],
     "WorkflowIOEnumInput": ["value_type"],
     "WorkflowIOMultiEnumInput": ["value_type", "separator"],
     "WorkflowIOImageVideoReframe": ["crop_purpose"],
@@ -70,7 +71,7 @@ def ts_union(values: list[str]) -> str:
 
 def render_typescript(release: str | None = None) -> str:
     input_types = class_types_in(CATEGORY_INPUT)
-    # Kinds in the order VALUE_TYPES first mentions them (enum, int, float).
+    # Kinds in the order VALUE_TYPES first mentions them (enum, int, float, bool).
     kinds = dict.fromkeys(kind for kinds, _ in VALUE_TYPES.values() for kind in kinds)
     value_types = {
         name: {"kinds": list(kinds), "description": desc}
