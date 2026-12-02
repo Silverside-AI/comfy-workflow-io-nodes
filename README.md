@@ -97,8 +97,14 @@ Same flow as the Brand Brain repos, except this one has only **`main`** (no
    workflows can contain or what Brand Brain must handle.
 4. Open a PR into `main` titled `SIL-1234: <ticket title>`. **Saved workflows**
    must pass; Bugbot, then human review.
-5. To test before merging, publish an **alpha** (below) and upload it to a
-   scratch Comfy workspace.
+5. Publish an **alpha** from the branch (see [Releasing](#releasing)), upload
+   its zip to `silverside-comfyui/brand-brain-dev`, and check the change
+   there in Brand Brain's dev environment.
+6. Once it's confirmed in brand-brain-dev and the PR is approved, merge it.
+7. Run the release action from `main` (`patch` unless the change calls for
+   `minor` or `major`).
+8. Roll the release out: upload its zip to the Comfy editor and runner, and
+   bump the pinned contract tag in Brand Brain if the contract changed.
 
 ## Releasing
 
