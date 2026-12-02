@@ -96,9 +96,9 @@ Same flow as the Brand Brain repos, except this one has only **`main`** (no
 3. Add a line to [CHANGELOG.md](CHANGELOG.md) if the change affects what
    workflows can contain or what Brand Brain must handle.
 4. Open a PR into `main` titled `SIL-1234: <ticket title>`. **Saved workflows**
-   must pass; Bugbot, then human review.
+   must pass, and Bugbot reviews it.
 5. Optional: if local testing isn't enough, publish an **alpha** from the
-   branch (see [Releasing](#releasing)), upload its zip to
+   branch before merging (see [Releasing](#releasing)), upload its zip to
    `silverside-comfyui/brand-brain-dev`, and check the change there. When
    local testing already covers the change, skip this step.
 6. Once Bugbot approves the PR, merge it.
