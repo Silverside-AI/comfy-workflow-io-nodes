@@ -73,6 +73,11 @@ to Comfy; it unpacks to `custom_nodes/comfy-workflow-io-nodes/`, so a newer
 zip replaces the old one. For local dev, clone into `ComfyUI/custom_nodes/`
 and restart. No pip dependencies beyond ComfyUI's own.
 
+Instead of uploading a zip, you can also bump the nodes from the Comfy UI: on
+the **Builds** page, edit the `silverside-comfyui` build and pin this custom
+node's version to the latest commit on `main`. That alone creates a draft
+build, which you can then use to create the next build.
+
 Deploy to **both the editor and the runner**: a workflow saved in one fails at
 cold start in the other if its nodes are missing.
 
@@ -104,7 +109,8 @@ Same flow as the Brand Brain repos, except this one has only **`main`** (no
 6. Once Bugbot approves the PR, merge it.
 7. Run the release action from `main` (`patch` unless the change calls for
    `minor` or `major`).
-8. Roll the release out: upload its zip to the Comfy editor and runner, and,
+8. Roll the release out: upload its zip to the Comfy editor and runner (or pin
+   the build to the latest commit, see [Install](#install)), and,
    if the contract changed, copy the release's `workflow-io-contract.ts` over
    `src/lib/workflow-io/contract.generated.ts` in
    [LoRA-forge](https://github.com/Silverside-AI/LoRA-forge) (a PR into
