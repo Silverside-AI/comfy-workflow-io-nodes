@@ -12,7 +12,7 @@ Read [docs/comfy-json-ui-contract.md](../../../docs/comfy-json-ui-contract.md) f
 
 ## From change to release
 
-Follow the steps in the README's [Development](../../../README.md#development) section: change and test locally, open a PR, publish an alpha from the branch and test it in `silverside-comfyui/brand-brain-dev`, and only after it's confirmed there, merge, run the release action from `main`, and roll the release out to Comfy and Brand Brain. Don't run a non-alpha release or roll one out unless a human has confirmed the alpha.
+Follow the steps in the README's [Development](../../../README.md#development) section: change and test locally, open a PR, merge, run the release action from `main`, and roll the release out to Comfy and Brand Brain. An alpha tested in `silverside-comfyui/brand-brain-dev` before merging is optional: use one when local testing isn't enough to trust the change.
 
 ## Keep the saved-workflow fixtures up to date
 

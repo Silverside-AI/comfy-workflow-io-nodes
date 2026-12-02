@@ -2,7 +2,7 @@
 
 Read [docs/comfy-json-ui-contract.md](docs/comfy-json-ui-contract.md) first for the Comfy JSON ↔ Brand Brain UI contract.
 
-The process from a change to a release (local checks, PR, alpha tested in `silverside-comfyui/brand-brain-dev`, release, rollout) is in the README's [Development](README.md#development) section.
+The process from a change to a release (local checks, PR, an optional alpha tested in `silverside-comfyui/brand-brain-dev`, release, rollout) is in the README's [Development](README.md#development) section.
 
 Before changing **`VALUE_TYPES`** or **`value_type`**, follow:
 
