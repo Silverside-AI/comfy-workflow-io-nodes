@@ -110,10 +110,10 @@ no staging: alphas take its place.
    local testing already covers the change, skip this step.
 6. Once Bugbot approves the PR, merge it into `develop`.
 7. Release: run **Create Release Branch** (`patch` unless the change calls for
-   `minor` or `major`). It opens the `release: <version>` PR into `main` and
-   starts **Saved workflows** on it; Bugbot reviews it on its own. Once both
-   pass, merge it with a merge commit. (GitHub may also offer **Approve and
-   run workflows** on that PR; there's no need to click it.)
+   `minor` or `major`). The bot opens the `release: <version>` PR into `main`,
+   so GitHub holds its **Saved workflows** run: click **Approve and run
+   workflows** on the PR. Bugbot reviews it on its own. Once both pass, merge
+   it with a merge commit.
 8. Roll the release out: upload its zip to the Comfy editor and runner (or pin
    the build to the latest commit on `main`, see [Install](#install)), and,
    if the contract changed, copy the release's `workflow-io-contract.ts` over
@@ -128,7 +128,7 @@ LoRA-forge (Actions → Run workflow):
 
 | Action | Run from | Result |
 |--------|----------|--------|
-| **Create Release Branch** (`patch` default / `minor` / `major`) | any (always uses `develop`) | Bumps `version` in `pyproject.toml` on `develop`, cuts `release/<version>` from it and opens the PR `release: <version>` into `main`, listing the PRs it includes, and starts **Saved workflows** on it. Stops if a release PR is already open or `develop` has no changes from `main`. |
+| **Create Release Branch** (`patch` default / `minor` / `major`) | any (always uses `develop`) | Bumps `version` in `pyproject.toml` on `develop`, cuts `release/<version>` from it and opens the PR `release: <version>` into `main`, listing the PRs it includes. Stops if a release PR is already open or `develop` has no changes from `main`. |
 | **Post Release** | runs by itself when a `release/*` PR merges into `main` | Tags `v<version>`, creates the GitHub Release with the PR's list as notes, and merges `main` back into `develop`. |
 | **Publish alpha** | any branch | Pre-release `alpha-<branch>`, versioned `<latest>+alpha.<branch>.<sha>`. Replaced on each run, linked in a comment on the branch's PR, deleted when the PR closes (**Alpha cleanup**). |
 
