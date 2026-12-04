@@ -128,7 +128,7 @@ LoRA-forge (Actions → Run workflow):
 
 | Action | Run from | Result |
 |--------|----------|--------|
-| **Create Release Branch** (`patch` default / `minor` / `major`) | any (always uses `develop`) | Bumps `version` in `pyproject.toml` on `develop`, cuts `release/<version>` from it and opens the PR `release: <version>` into `main`, listing the PRs it includes, and starts **Saved workflows** on it. Stops if a release PR is already open or `develop` has nothing new. |
+| **Create Release Branch** (`patch` default / `minor` / `major`) | any (always uses `develop`) | Bumps `version` in `pyproject.toml` on `develop`, cuts `release/<version>` from it and opens the PR `release: <version>` into `main`, listing the PRs it includes, and starts **Saved workflows** on it. Stops if a release PR is already open or `develop` has no changes from `main`. |
 | **Post Release** | runs by itself when a `release/*` PR merges into `main` | Tags `v<version>`, creates the GitHub Release with the PR's list as notes, and merges `main` back into `develop`. |
 | **Publish alpha** | any branch | Pre-release `alpha-<branch>`, versioned `<latest>+alpha.<branch>.<sha>`. Replaced on each run, linked in a comment on the branch's PR, deleted when the PR closes (**Alpha cleanup**). |
 

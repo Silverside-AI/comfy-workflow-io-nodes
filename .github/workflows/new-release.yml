@@ -55,11 +55,12 @@ jobs:
             exit 1
           fi
 
-      - name: Abort if develop has no changes ahead of main
+      # Compares trees, not commits: Post Release's merge of main back into
+      # develop leaves develop a commit ahead with nothing new in it.
+      - name: Abort if develop has no changes from main
         run: |
-          AHEAD=$(git rev-list --count origin/main..HEAD)
-          if [ "$AHEAD" -eq 0 ]; then
-            echo "::error::develop has no commits ahead of main. Nothing to release."
+          if git diff --quiet origin/main HEAD; then
+            echo "::error::develop has no changes from main. Nothing to release."
             exit 1
           fi
 

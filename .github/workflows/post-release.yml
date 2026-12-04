@@ -44,11 +44,21 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "zip=comfy-workflow-io-nodes-$VERSION.zip" >> "$GITHUB_OUTPUT"
 
+      # Every step below can run again: a rerun after a failure finds the tag
+      # and the release already there and finishes what's left.
       - name: Tag release
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          git tag "v$VERSION"
-          git push origin "v$VERSION"
+          TAG="v${{ steps.version.outputs.version }}"
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            if [ "$(git rev-parse "$TAG^{commit}")" != "$(git rev-parse HEAD)" ]; then
+              echo "::error::Tag $TAG already exists on another commit."
+              exit 1
+            fi
+            echo "Tag $TAG already exists on this commit."
+          else
+            git tag "$TAG"
+            git push origin "$TAG"
+          fi
 
       - name: Build the custom node zip and the contract
         env:
@@ -78,10 +88,14 @@ jobs:
           ZIP: ${{ steps.version.outputs.zip }}
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          gh release create "v$VERSION" \
-            --title "v$VERSION" \
-            --notes-file release-notes.txt \
-            "$ZIP" dist/workflow-io-contract.ts
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" --clobber "$ZIP" dist/workflow-io-contract.ts
+          else
+            gh release create "v$VERSION" \
+              --title "v$VERSION" \
+              --notes-file release-notes.txt \
+              "$ZIP" dist/workflow-io-contract.ts
+          fi
 
       - name: Merge main back into develop
         run: |
