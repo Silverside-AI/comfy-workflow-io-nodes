@@ -141,7 +141,7 @@ A release and an alpha both carry two files:
 
 The same contract is also an npm package, `@silverside-ai/workflow-io-contract`
 (compiled `.js` and `.d.ts`, plus the `.ts`), that isn't published to a
-registry: `scripts/push_contract_package.sh` commits it on the `contract`
+registry (its `"private": true` makes `npm publish` refuse it): `scripts/push_contract_package.sh` commits it on the `contract`
 branch and tags it `contract-v<version>` (an alpha's tag is
 `contract-alpha-<branch>`, on no branch). Brand Brain installs it from git:
 
