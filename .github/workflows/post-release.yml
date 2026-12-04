@@ -2,8 +2,9 @@ name: Post Release
 
 # Same flow as LoRA-forge: when a release/* PR (from new-release.yml) merges
 # into main, tags it, publishes the GitHub Release with the custom node zip (to
-# upload to Comfy) and the generated TypeScript contract (for Brand Brain), and
-# merges main back into develop.
+# upload to Comfy) and the generated TypeScript contract (for Brand Brain),
+# pushes the contract as an npm package to the tag contract-v<version> (which
+# Brand Brain installs from git), and merges main back into develop.
 
 on:
   pull_request:
@@ -97,6 +98,17 @@ jobs:
               "$ZIP" dist/workflow-io-contract.ts
           fi
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Brand Brain installs the contract from this tag (see the README's
+      # Releasing). Skipped when a rerun finds the tag already there.
+      - name: Push the contract package
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          scripts/push_contract_package.sh "$VERSION" "v$VERSION" "contract-v$VERSION"
+
       - name: Merge main back into develop
         run: |
           VERSION="${{ steps.version.outputs.version }}"
@@ -119,3 +131,4 @@ jobs:
           echo "| Release   | [v$VERSION]($BASE/tag/v$VERSION) |" >> "$GITHUB_STEP_SUMMARY"
           echo "| Zip       | [$ZIP]($BASE/download/v$VERSION/$ZIP) |" >> "$GITHUB_STEP_SUMMARY"
           echo "| Contract  | [workflow-io-contract.ts]($BASE/download/v$VERSION/workflow-io-contract.ts) |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Package   | \`#contract-v$VERSION\`: bump it in Brand Brain's \`package.json\` |" >> "$GITHUB_STEP_SUMMARY"

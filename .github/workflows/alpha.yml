@@ -5,7 +5,8 @@ name: Publish alpha
 # the generated TypeScript contract (for Brand Brain). Creates or replaces the
 # pre-release alpha-<branch>, versioned as the latest release plus that commit
 # (0.1.0+alpha.<branch>.<sha>), and deleted when the branch's PR closes
-# (alpha-cleanup.yml).
+# (alpha-cleanup.yml). The contract is also pushed as an npm package to the tag
+# contract-alpha-<branch>, replaced and deleted the same way.
 #
 # Real releases go through new-release.yml and post-release.yml.
 
@@ -74,6 +75,20 @@ jobs:
             --notes "Alpha of \`$BRANCH\` at ${SHA:0:7}, for testing only. Upload \`$ZIP\` to a scratch Comfy workspace: it replaces the released Workflow IO Nodes there. Running the alpha again replaces this one, and it's deleted when the branch's pull request closes." \
             "$ZIP" dist/workflow-io-contract.ts
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Push the contract package
+        env:
+          TAG: ${{ steps.v.outputs.tag }}
+          PYPROJECT_VERSION: ${{ steps.v.outputs.pyproject_version }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: github-actions[bot]@users.noreply.github.com
+        run: scripts/push_contract_package.sh "$PYPROJECT_VERSION" "$TAG" "contract-$TAG"
+
       - name: Link the zip in the run summary
         env:
           TAG: ${{ steps.v.outputs.tag }}
@@ -86,6 +101,7 @@ jobs:
             echo "- Zip to upload to Comfy: [$ZIP]($BASE/download/$TAG/$ZIP)"
             echo "- Contract: [workflow-io-contract.ts]($BASE/download/$TAG/workflow-io-contract.ts)"
             echo "- Release: $BASE/tag/$TAG"
+            echo "- Package: \`#contract-$TAG\` in Brand Brain's \`package.json\` (run \`npm install\` again after each alpha)"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Link the alpha on the branch's pull request
@@ -104,7 +120,7 @@ jobs:
           MARKER="<!-- workflow-io-alpha -->"
           BODY="$MARKER
           **Alpha of this branch** at $(git rev-parse --short=7 HEAD), for testing only: upload [\`$ZIP\`]($BASE/download/$TAG/$ZIP) to a scratch Comfy workspace.
-          Contract: [\`workflow-io-contract.ts\`]($BASE/download/$TAG/workflow-io-contract.ts) · [Release]($BASE/tag/$TAG)"
+          Contract: [\`workflow-io-contract.ts\`]($BASE/download/$TAG/workflow-io-contract.ts) · package \`#contract-$TAG\` · [Release]($BASE/tag/$TAG)"
           COMMENT=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
             --jq ".[] | select(.body | startswith(\"$MARKER\")) | .id" | head -1)
           if [ -n "$COMMENT" ]; then
