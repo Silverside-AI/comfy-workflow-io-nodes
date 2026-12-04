@@ -18,6 +18,8 @@ on:
           - major
 
 permissions:
+  # To start Saved workflows on the release branch.
+  actions: write
   contents: write
   pull-requests: write
 
@@ -151,3 +153,15 @@ jobs:
             --head "release/$VERSION" \
             --title "release: $VERSION" \
             --body "$BODY"
+
+      # A PR opened with GITHUB_TOKEN gets its pull_request runs held until
+      # someone approves them, but a workflow_dispatch with it always runs. Its
+      # saved-workflows check on the release branch's commit is the one main
+      # requires, so the PR can merge without that click.
+      - name: Run Saved workflows on the release branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run saved-workflows.yml \
+            --repo "${{ github.repository }}" \
+            --ref "release/${{ steps.bump.outputs.version }}"

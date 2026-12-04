@@ -8,6 +8,9 @@ on:
     branches: [main, develop]
   push:
     branches: [main, develop]
+  # new-release.yml starts it on the release branch: the PR it opens as the
+  # bot would otherwise wait for someone to approve its run.
+  workflow_dispatch:
 
 jobs:
   saved-workflows:
