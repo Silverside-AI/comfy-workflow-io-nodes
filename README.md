@@ -110,10 +110,10 @@ no staging: alphas take its place.
    local testing already covers the change, skip this step.
 6. Once Bugbot approves the PR, merge it into `develop`.
 7. Release: run **Create Release Branch** (`patch` unless the change calls for
-   `minor` or `major`). The bot opens the `release: <version>` PR into `main`,
-   so GitHub holds its **Saved workflows** run: click **Approve and run
-   workflows** on the PR. Bugbot reviews it on its own. Once both pass, merge
-   it with a merge commit.
+   `minor` or `major`). It opens the `release: <version>` PR into `main` and
+   starts **Saved workflows** on it; Bugbot reviews it on its own. Once both
+   pass, merge it with a merge commit. (GitHub may also offer **Approve and
+   run workflows** on that PR; there's no need to click it.)
 8. Roll the release out: upload its zip to the Comfy editor and runner (or pin
    the build to the latest commit on `main`, see [Install](#install)), and,
    if the contract changed, copy the release's `workflow-io-contract.ts` over
