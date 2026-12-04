@@ -1,0 +1,24 @@
+{
+	"name": "@silverside-ai/workflow-io-contract",
+	"version": "0.0.0",
+	"description": "TypeScript contract of the Workflow IO nodes, generated from comfy-workflow-io-nodes. Installed from a contract-v<version> tag; not published to a registry.",
+	"type": "module",
+	"main": "./workflow-io-contract.js",
+	"types": "./workflow-io-contract.d.ts",
+	"exports": {
+		".": {
+			"types": "./workflow-io-contract.d.ts",
+			"default": "./workflow-io-contract.js"
+		}
+	},
+	"files": [
+		"workflow-io-contract.js",
+		"workflow-io-contract.d.ts",
+		"workflow-io-contract.ts"
+	],
+	"sideEffects": false,
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Silverside-AI/comfy-workflow-io-nodes.git"
+	}
+}

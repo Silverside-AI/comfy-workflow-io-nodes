@@ -116,10 +116,10 @@ no staging: alphas take its place.
    it with a merge commit.
 8. Roll the release out: upload its zip to the Comfy editor and runner (or pin
    the build to the latest commit on `main`, see [Install](#install)), and,
-   if the contract changed, copy the release's `workflow-io-contract.ts` over
-   `src/lib/workflow-io/contract.generated.ts` in
-   [LoRA-forge](https://github.com/Silverside-AI/LoRA-forge) (a PR into
-   `develop`).
+   if the contract changed, bump `#contract-v<version>` for
+   `@silverside-ai/workflow-io-contract` in the `package.json` of
+   [LoRA-forge](https://github.com/Silverside-AI/LoRA-forge) and run
+   `npm install` (a PR into `develop`).
 
 ## Releasing
 
@@ -129,16 +129,30 @@ LoRA-forge (Actions → Run workflow):
 | Action | Run from | Result |
 |--------|----------|--------|
 | **Create Release Branch** (`patch` default / `minor` / `major`) | any (always uses `develop`) | Bumps `version` in `pyproject.toml` on `develop`, cuts `release/<version>` from it and opens the PR `release: <version>` into `main`, listing the PRs it includes. Stops if a release PR is already open or `develop` has no changes from `main`. |
-| **Post Release** | runs by itself when a `release/*` PR merges into `main` | Tags `v<version>`, creates the GitHub Release with the PR's list as notes, and merges `main` back into `develop`. |
-| **Publish alpha** | any branch | Pre-release `alpha-<branch>`, versioned `<latest>+alpha.<branch>.<sha>`. Replaced on each run, linked in a comment on the branch's PR, deleted when the PR closes (**Alpha cleanup**). |
+| **Post Release** | runs by itself when a `release/*` PR merges into `main` | Tags `v<version>`, creates the GitHub Release with the PR's list as notes, pushes the contract package to `contract-v<version>`, and merges `main` back into `develop`. |
+| **Publish alpha** | any branch | Pre-release `alpha-<branch>`, versioned `<latest>+alpha.<branch>.<sha>`, and contract package `contract-alpha-<branch>`. Both replaced on each run, linked in a comment on the branch's PR, deleted when the PR closes (**Alpha cleanup**). |
 
 A release and an alpha both carry two files:
 
 - `comfy-workflow-io-nodes-<version>.zip`: the node pack to upload to Comfy.
 - `workflow-io-contract.ts`: the TypeScript contract generated from the nodes
-  (`scripts/generate_workflow_io_contract.py`). Brand Brain keeps a copy of it
-  at `src/lib/workflow-io/contract.generated.ts`; its header names the
-  release it came from.
+  (`scripts/generate_workflow_io_contract.py`); its header names the release
+  it came from.
 
-The run summary links the zip and contract. After a release, roll it out as in
+The same contract is also an npm package, `@silverside-ai/workflow-io-contract`
+(compiled `.js` and `.d.ts`, plus the `.ts`), that isn't published to a
+registry: `scripts/push_contract_package.sh` commits it on the `contract`
+branch and tags it `contract-v<version>` (an alpha's tag is
+`contract-alpha-<branch>`, on no branch). Brand Brain installs it from git:
+
+```json
+"@silverside-ai/workflow-io-contract": "github:Silverside-AI/comfy-workflow-io-nodes#contract-v0.1.5"
+```
+
+and `src/lib/workflow-io/contract.generated.ts` re-exports it, so rolling out a
+contract change is bumping that tag. Its lockfile pins the tag's commit; a
+release tag never moves, but an alpha's does, so run `npm install` again after
+each alpha.
+
+The run summary links the zip and contract and names the package tag. After a release, roll it out as in
 step 8 of [Development](#development).
