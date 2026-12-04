@@ -1,28 +1,16 @@
-name: Publish Comfy nodes and BB contract
+name: Publish alpha
 
-# Publishes the custom node zip (to upload to Comfy) and the generated
-# TypeScript contract (for Brand Brain) as a GitHub Release.
+# Publishes an alpha of any branch (pick it in "Use workflow from") as a GitHub
+# pre-release: the custom node zip (to upload to a scratch Comfy workspace) and
+# the generated TypeScript contract (for Brand Brain). Creates or replaces the
+# pre-release alpha-<branch>, versioned as the latest release plus that commit
+# (0.1.0+alpha.<branch>.<sha>), and deleted when the branch's PR closes
+# (alpha-cleanup.yml).
 #
-# - patch, minor or major: from main only. Bumps the latest v* tag (v0.1.0 ->
-#   v0.1.1 for a patch) and creates that release.
-# - alpha: from any branch (pick it in "Use workflow from"). Creates or replaces
-#   the pre-release alpha-<branch>, versioned as the latest release plus that
-#   commit (0.1.0+alpha.<branch>.<sha>), and deleted when the branch's PR
-#   closes (alpha-cleanup.yml).
+# Real releases go through new-release.yml and post-release.yml.
 
 on:
   workflow_dispatch:
-    inputs:
-      release:
-        description: "alpha (any branch, for testing), or a version bump from the latest release (main only)"
-        required: true
-        default: patch
-        type: choice
-        options:
-          - alpha
-          - patch
-          - minor
-          - major
 
 permissions:
   contents: write
@@ -30,11 +18,10 @@ permissions:
   pull-requests: write
 
 jobs:
-  release:
+  alpha:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      RELEASE: ${{ inputs.release }}
       BRANCH: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
@@ -44,37 +31,19 @@ jobs:
       - name: Work out the version
         id: v
         run: |
-          if [ "$RELEASE" != alpha ] && [ "$BRANCH" != main ]; then
-            echo "::error::A $RELEASE release must run from main (this ran from $BRANCH). Pick alpha to test a branch."
-            exit 1
-          fi
           LATEST=$(git tag -l 'v*' --sort=-v:refname | head -1)
-          IFS=. read -r MAJOR MINOR PATCH <<< "${LATEST#v}"
-          MAJOR=${MAJOR:-0} MINOR=${MINOR:-0} PATCH=${PATCH:-0}
-          case "$RELEASE" in
-            major) NEXT="$((MAJOR + 1)).0.0" ;;
-            minor) NEXT="$MAJOR.$((MINOR + 1)).0" ;;
-            patch) NEXT="$MAJOR.$MINOR.$((PATCH + 1))" ;;
-          esac
-          if [ "$RELEASE" != alpha ]; then
-            TAG="v$NEXT" PYPROJECT_VERSION="$NEXT"
-            ZIP="comfy-workflow-io-nodes-$NEXT.zip"
-          else
-            # Same slug as alpha-cleanup.yml: sil-1714-value-type
-            SLUG=$(echo "$BRANCH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//' | cut -c1-60 | sed -E 's/-+$//')
-            SHA=$(git rev-parse --short=7 HEAD)
+          LATEST=${LATEST#v}
+          LATEST=${LATEST:-0.0.0}
+          # Same slug as alpha-cleanup.yml: sil-1714-value-type
+          SLUG=$(echo "$BRANCH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//' | cut -c1-60 | sed -E 's/-+$//')
+          SHA=$(git rev-parse --short=7 HEAD)
+          {
             # The tag has no commit, so each run replaces the branch's alpha.
-            TAG="alpha-$SLUG"
+            echo "tag=alpha-$SLUG"
             # The latest release plus this commit, as a PEP 440 local version,
             # so Comfy shows the installed pack is an alpha and of which commit.
-            PYPROJECT_VERSION="$MAJOR.$MINOR.$PATCH+alpha.$SLUG.$SHA"
-            ZIP="comfy-workflow-io-nodes-alpha-$SLUG-$SHA.zip"
-          fi
-          {
-            echo "latest=$LATEST"
-            echo "tag=$TAG"
-            echo "pyproject_version=$PYPROJECT_VERSION"
-            echo "zip=$ZIP"
+            echo "pyproject_version=$LATEST+alpha.$SLUG.$SHA"
+            echo "zip=comfy-workflow-io-nodes-alpha-$SLUG-$SHA.zip"
           } >> "$GITHUB_OUTPUT"
 
       - name: Build the custom node zip and the contract
@@ -91,22 +60,7 @@ jobs:
             __init__.py api_nodes web requirements.txt README.md
           python3 scripts/generate_workflow_io_contract.py --release "$TAG"
 
-      - name: Create the release
-        if: inputs.release != 'alpha'
-        env:
-          TAG: ${{ steps.v.outputs.tag }}
-          LATEST: ${{ steps.v.outputs.latest }}
-          ZIP: ${{ steps.v.outputs.zip }}
-        run: |
-          gh release create "$TAG" \
-            --target "$(git rev-parse HEAD)" \
-            --title "$TAG" \
-            --notes "Upload \`$ZIP\` to Comfy. The \"Source code\" archives below are the whole repo, added by GitHub to every release." \
-            --generate-notes ${LATEST:+--notes-start-tag "$LATEST"} \
-            "$ZIP" dist/workflow-io-contract.ts
-
       - name: Create or replace the alpha
-        if: inputs.release == 'alpha'
         env:
           TAG: ${{ steps.v.outputs.tag }}
           ZIP: ${{ steps.v.outputs.zip }}
@@ -135,7 +89,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Link the alpha on the branch's pull request
-        if: inputs.release == 'alpha'
         env:
           TAG: ${{ steps.v.outputs.tag }}
           ZIP: ${{ steps.v.outputs.zip }}
