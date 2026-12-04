@@ -5,6 +5,9 @@ name: Saved workflows
 # tests/test_saved_workflows.py and docs/comfy-json-ui-contract.md).
 on:
   pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
 
 jobs:
   saved-workflows:

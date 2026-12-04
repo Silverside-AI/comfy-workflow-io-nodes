@@ -1,0 +1,107 @@
+name: Post Release
+
+# Same flow as LoRA-forge: when a release/* PR (from new-release.yml) merges
+# into main, tags it, publishes the GitHub Release with the custom node zip (to
+# upload to Comfy) and the generated TypeScript contract (for Brand Brain), and
+# merges main back into develop.
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  post-release:
+    # Only run when a release/* branch is merged into main
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'release/')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(python3 -c "
+          import re
+          content = open('pyproject.toml').read()
+          print(re.search(r'version\s*=\s*\"([^\"]+)\"', content).group(1))
+          ")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "zip=comfy-workflow-io-nodes-$VERSION.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Tag release
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
+
+      - name: Build the custom node zip and the contract
+        env:
+          ZIP: ${{ steps.version.outputs.zip }}
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          # Only what ComfyUI loads, in a folder without the version, so a newer
+          # upload replaces the node pack instead of adding a second copy.
+          git archive --format=zip --prefix=comfy-workflow-io-nodes/ -o "$ZIP" HEAD \
+            __init__.py api_nodes web requirements.txt README.md pyproject.toml
+          python3 scripts/generate_workflow_io_contract.py --release "v$VERSION"
+
+      - name: Build release notes
+        env:
+          ZIP: ${{ steps.version.outputs.zip }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          {
+            echo "Upload \`$ZIP\` to Comfy. The \"Source code\" archives below are the whole repo, added by GitHub to every release."
+            echo
+            echo "$PR_BODY"
+          } > release-notes.txt
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ZIP: ${{ steps.version.outputs.zip }}
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          gh release create "v$VERSION" \
+            --title "v$VERSION" \
+            --notes-file release-notes.txt \
+            "$ZIP" dist/workflow-io-contract.ts
+
+      - name: Merge main back into develop
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          git fetch origin develop
+          git checkout develop
+          git merge origin/main --no-ff -m "chore: sync develop with main after release $VERSION"
+          git push origin develop
+
+      - name: Summary
+        env:
+          ZIP: ${{ steps.version.outputs.zip }}
+          BASE: ${{ github.server_url }}/${{ github.repository }}/releases
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          echo "### Post-release complete" >> "$GITHUB_STEP_SUMMARY"
+          echo "| | |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Version   | \`$VERSION\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Tag       | \`v$VERSION\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Release   | [v$VERSION]($BASE/tag/v$VERSION) |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Zip       | [$ZIP]($BASE/download/v$VERSION/$ZIP) |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Contract  | [workflow-io-contract.ts]($BASE/download/v$VERSION/workflow-io-contract.ts) |" >> "$GITHUB_STEP_SUMMARY"
