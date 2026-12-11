@@ -38,13 +38,16 @@ GENERATOR_VERSION = "1"
 
 # Exported API JSON may include these optional fields (parser → mappings → Composer).
 SEMANTIC_EXPORT_FIELDS: dict[str, list[str]] = {
-    "WorkflowIOIntInput": ["value_type"],
-    "WorkflowIOFloatInput": ["value_type"],
-    "WorkflowIOBoolInput": ["value_type"],
-    "WorkflowIOEnumInput": ["value_type"],
-    "WorkflowIOMultiEnumInput": ["value_type", "separator"],
+    "WorkflowIOTextInput": ["enabled_by"],
+    "WorkflowIOIntInput": ["value_type", "enabled_by"],
+    "WorkflowIOFloatInput": ["value_type", "enabled_by"],
+    "WorkflowIOBoolInput": ["value_type", "enabled_by"],
+    "WorkflowIOEnumInput": ["value_type", "enabled_by"],
+    "WorkflowIOMultiEnumInput": ["value_type", "separator", "enabled_by"],
+    "WorkflowIOSeedInput": ["enabled_by"],
+    "WorkflowIOImageInput": ["enabled_by"],
     "WorkflowIOImageVideoReframe": ["crop_purpose"],
-    "WorkflowIOVideoInput": ["start_frame", "end_frame", "max_length"],
+    "WorkflowIOVideoInput": ["start_frame", "end_frame", "max_length", "enabled_by"],
 }
 
 

@@ -40,6 +40,8 @@ Docs: [Vision](docs/vision.md) ·
 Every input shares `param_name` (the API key), `required`, `description`,
 `example`, `advanced`, `group`, `order`. `value_type` says what a value means,
 never how to show it; see the [contract doc](docs/comfy-json-ui-contract.md#value_type-vocabulary).
+The optional `enabled_by` names the `param_name` of an `enables` Bool: the app
+shows the input only while that Bool is on (see [`enabled_by`](docs/comfy-json-ui-contract.md#enabled_by-an-input-shown-only-while-a-bool-is-on)).
 
 ### Editing nodes (`Workflow IO/Inputs`)
 

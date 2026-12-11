@@ -8,7 +8,8 @@
     "advanced",
     "group",
     "order",
-    "value_type"
+    "value_type",
+    "enabled_by"
   ],
   "outputs": [
     "BOOLEAN"

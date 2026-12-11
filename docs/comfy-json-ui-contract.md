@@ -8,7 +8,7 @@ This document describes what belongs in **this repository** versus the frontend,
 
 | Where | Responsibility |
 |-------|------------------|
-| **Comfy / this repo** | Exported JSON describes what each input **is** and **how it behaves** (type, `options`, multi-value + `separator`, `value_type`). |
+| **Comfy / this repo** | Exported JSON describes what each input **is** and **how it behaves** (type, `options`, multi-value + `separator`, `value_type`, `enabled_by`). |
 | **Brand Brain** | Renders the **UI**: widget choice, layout, grid, styling. Parser and mapping editor bridge Comfy → composer; the composer reads the saved mapping. |
 
 Node widgets must not encode layout, colours, or toolbar placement. Passthrough at `run()` time; semantics exist for export and the app only.
@@ -48,6 +48,41 @@ The meanings live in [`VALUE_TYPES`](../api_nodes/common.py) in `api_nodes/commo
 
 **Leave `none` when** neither state is obviously the normal one (Keep Original Audio: some jobs need it on, others off), or the choice changes the output a lot and should be made deliberately.
 
+### `enabled_by`: an input shown only while a Bool is on
+
+Turning on an `enables` Bool often brings in more inputs (Upscale Result brings
+in an upscale factor). `enabled_by`, an optional widget on every Workflow IO
+input, ties such an input to its Bool: it holds the Bool's `param_name`, the
+same way a Text Output's `fills` names an input.
+
+```
+WorkflowIOBoolInput   param_name: "Upscale",        value_type: "enables"
+WorkflowIOFloatInput  param_name: "Upscale Factor", enabled_by: "Upscale"
+```
+
+What Brand Brain does with it:
+
+- **Shown while on.** The input appears only while the Bool is on. Off, it's
+  hidden, the app sends nothing for it (the node keeps the value saved in the
+  workflow) and doesn't require it, even if it's `required`.
+- **Fails open.** If `enabled_by` names no input, or an input that isn't a Bool
+  set to `enables`, the input is always shown. The mapping editor warns about it
+  and an admin can correct or clear it; it never blocks saving or a run.
+- **One level, one Bool.** An input names one Bool. A Bool may itself have
+  `enabled_by` (shown only while another Bool is on): it's then off whenever
+  it's hidden.
+
+In the ComfyUI editor, `enabled_by` is a dropdown of the graph's Bool Inputs set
+to `enables` ([`web/workflow_io_enabled_by.js`](../web/workflow_io_enabled_by.js)),
+read each time it opens. A saved name that matches none of them stays listed,
+marked *not found*. The widget is still a STRING in the node definition, so the
+export carries the name as text and saved workflows validate as before.
+
+`param_name` is unique within a workflow, so it identifies the Bool. The syntax
+leaves room for conditions on other kinds of input later, such as an Enum option
+(`Mode=custom`), so a `param_name` that an `enabled_by` names shouldn't contain
+`=`. Empty (the default) means always shown, as before.
+
 ## Exported JSON → `api_config`
 
 Each API node serializes its widgets into the API JSON `inputs`. The
@@ -61,7 +96,8 @@ WorkflowIOTextInput node "2"  ->  api_config.mappings["prompt"] = {
 
 WorkflowIOFloatInput node "5"  ->  api_config.mappings["strength"] = {
     node_id: "5", field: "value", type: "float", ...,
-    min: 0, max: 1, step: 0.05, value_type: "strength" }   # "none" when absent
+    min: 0, max: 1, step: 0.05, value_type: "strength",   # "none" when absent
+    enabled_by: "Upscale" }        # shown only while the Upscale Bool is on; absent = always
 
 WorkflowIOVideoInput node "6"  ->  api_config.mappings["video"] = {
     node_id: "6", field: "value", ...,

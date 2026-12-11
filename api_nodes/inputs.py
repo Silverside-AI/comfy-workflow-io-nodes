@@ -12,7 +12,7 @@ including mid-workflow to expose an intermediate value as an API knob.
 
 import os
 
-from .common import ANY_TYPE, CATEGORY_INPUT, meta_widgets, value_type_widget
+from .common import ANY_TYPE, CATEGORY_INPUT, enabled_by_widget, meta_widgets, value_type_widget
 from .trim import MAX_FRAMES
 
 
@@ -31,7 +31,8 @@ class WorkflowIOTextInput(_WorkflowIOInputBase):
                 "param_name": meta_widgets()["param_name"],
                 "value": ("STRING", {"default": "", "multiline": True}),
                 **{k: v for k, v in meta_widgets().items() if k != "param_name"},
-            }
+            },
+            "optional": enabled_by_widget(),
         }
 
     RETURN_TYPES = ("STRING",)
@@ -58,7 +59,7 @@ class WorkflowIOIntInput(_WorkflowIOInputBase):
                 "step": ("INT", {"default": 1, "min": 1, "tooltip": "Step hint for the caller UI."}),
                 **{k: v for k, v in meta_widgets().items() if k != "param_name"},
             },
-            "optional": value_type_widget("int"),
+            "optional": {**value_type_widget("int"), **enabled_by_widget()},
         }
 
     RETURN_TYPES = ("INT",)
@@ -83,7 +84,7 @@ class WorkflowIOFloatInput(_WorkflowIOInputBase):
                 "step": ("FLOAT", {"default": 0.01, "tooltip": "Step hint for the caller UI."}),
                 **{k: v for k, v in meta_widgets().items() if k != "param_name"},
             },
-            "optional": value_type_widget("float"),
+            "optional": {**value_type_widget("float"), **enabled_by_widget()},
         }
 
     RETURN_TYPES = ("FLOAT",)
@@ -105,7 +106,7 @@ class WorkflowIOBoolInput(_WorkflowIOInputBase):
                 "value": ("BOOLEAN", {"default": False}),
                 **{k: v for k, v in meta_widgets().items() if k != "param_name"},
             },
-            "optional": value_type_widget("bool"),
+            "optional": {**value_type_widget("bool"), **enabled_by_widget()},
         }
 
     RETURN_TYPES = ("BOOLEAN",)
@@ -137,7 +138,7 @@ class WorkflowIOEnumInput(_WorkflowIOInputBase):
                 }),
                 **{k: v for k, v in meta_widgets().items() if k != "param_name"},
             },
-            "optional": value_type_widget("enum"),
+            "optional": {**value_type_widget("enum"), **enabled_by_widget()},
         }
 
     # Wildcard so the choice can drive COMBO inputs (sampler_name, scheduler,
@@ -178,6 +179,7 @@ class WorkflowIOMultiEnumInput(_WorkflowIOInputBase):
                     "tooltip": "How the downstream node splits the value it receives.",
                 }),
                 **value_type_widget("enum"),
+                **enabled_by_widget(),
             },
         }
 
@@ -202,7 +204,8 @@ class WorkflowIOSeedInput(_WorkflowIOInputBase):
                     "tooltip": "If the caller omits this input, generate a fresh random seed per run.",
                 }),
                 **{k: v for k, v in meta_widgets(default_required=False).items() if k != "param_name"},
-            }
+            },
+            "optional": enabled_by_widget(),
         }
 
     RETURN_TYPES = ("INT",)
@@ -234,7 +237,8 @@ class WorkflowIOImageInput(_WorkflowIOInputBase):
                 "max_size_mb": ("INT", {"default": 100, "min": 1, "max": 500,
                                         "tooltip": "Maximum accepted upload size in MB."}),
                 **{k: v for k, v in meta_widgets().items() if k != "param_name"},
-            }
+            },
+            "optional": enabled_by_widget(),
         }
 
     RETURN_TYPES = ("IMAGE", "MASK")
@@ -315,6 +319,7 @@ class WorkflowIOVideoInput(_WorkflowIOInputBase):
                 "max_length": ("INT", {"default": 0, "min": 0, "max": MAX_FRAMES,
                                       "tooltip": "Trim: most frames the trim may keep. 0 = no limit. "
                                                  "A longer range is cut short at its end."}),
+                **enabled_by_widget(),
             },
         }
 
