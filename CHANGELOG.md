@@ -9,6 +9,10 @@ the git log.
 A date here isn't a deploy date: the runner and editor run whatever `main` was
 when their image was built.
 
+## 2026-12-11
+
+- Every Workflow IO input: optional `enabled_by`, the `param_name` of an `enables` Bool; Brand Brain shows the input only while that Bool is on, and always if the name matches no such Bool. Saved workflows unaffected.
+
 ## 2026-12-04
 
 - Releases push the contract as an npm package, `@silverside-ai/workflow-io-contract`, to the tag `contract-v<version>` (alphas to `contract-alpha-<branch>`), so Brand Brain installs it from git and rolls out a contract change by bumping that tag in its `package.json` instead of copying `workflow-io-contract.ts`.
