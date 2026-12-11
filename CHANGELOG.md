@@ -11,7 +11,7 @@ when their image was built.
 
 ## 2026-12-11
 
-- Every Workflow IO input: optional `enabled_by`, the `param_name` of an `enables` Bool; Brand Brain shows the input only while that Bool is on, and always if the name matches no such Bool. Saved workflows unaffected. ([#26](https://github.com/Silverside-AI/comfy-workflow-io-nodes/pull/26))
+- Every Workflow IO input: optional `enabled_by`, the `param_name` of an `enables` Bool; Brand Brain shows the input only while that Bool is on, and always if the name matches no such Bool. In ComfyUI it's a dropdown of the graph's `enables` Bools. Saved workflows unaffected. ([#26](https://github.com/Silverside-AI/comfy-workflow-io-nodes/pull/26))
 
 ## 2026-12-04
 

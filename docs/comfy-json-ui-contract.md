@@ -72,6 +72,12 @@ What Brand Brain does with it:
   `enabled_by` (shown only while another Bool is on): it's then off whenever
   it's hidden.
 
+In the ComfyUI editor, `enabled_by` is a dropdown of the graph's Bool Inputs set
+to `enables` ([`web/workflow_io_enabled_by.js`](../web/workflow_io_enabled_by.js)),
+read each time it opens. A saved name that matches none of them stays listed,
+marked *not found*. The widget is still a STRING in the node definition, so the
+export carries the name as text and saved workflows validate as before.
+
 `param_name` is unique within a workflow, so it identifies the Bool. The syntax
 leaves room for conditions on other kinds of input later, such as an Enum option
 (`Mode=custom`), so a `param_name` that an `enabled_by` names shouldn't contain
