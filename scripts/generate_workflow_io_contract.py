@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Generate workflow-io-contract TypeScript from api_nodes.
 
-Brand Brain and other consumers pin a release tag and copy ``dist/workflow-io-contract.ts``.
+Releases attach ``dist/workflow-io-contract.ts`` and push it as an npm package to the
+tag ``contract-v<version>`` (``scripts/push_contract_package.sh``), which Brand Brain
+installs from git.
 Run from the repo root::
 
     python3 scripts/generate_workflow_io_contract.py
@@ -36,13 +38,16 @@ GENERATOR_VERSION = "1"
 
 # Exported API JSON may include these optional fields (parser → mappings → Composer).
 SEMANTIC_EXPORT_FIELDS: dict[str, list[str]] = {
-    "WorkflowIOIntInput": ["value_type"],
-    "WorkflowIOFloatInput": ["value_type"],
-    "WorkflowIOBoolInput": ["value_type"],
-    "WorkflowIOEnumInput": ["value_type"],
-    "WorkflowIOMultiEnumInput": ["value_type", "separator"],
+    "WorkflowIOTextInput": ["enabled_by"],
+    "WorkflowIOIntInput": ["value_type", "enabled_by"],
+    "WorkflowIOFloatInput": ["value_type", "enabled_by"],
+    "WorkflowIOBoolInput": ["value_type", "enabled_by"],
+    "WorkflowIOEnumInput": ["value_type", "enabled_by"],
+    "WorkflowIOMultiEnumInput": ["value_type", "separator", "enabled_by"],
+    "WorkflowIOSeedInput": ["enabled_by"],
+    "WorkflowIOImageInput": ["enabled_by"],
     "WorkflowIOImageVideoReframe": ["crop_purpose"],
-    "WorkflowIOVideoInput": ["start_frame", "end_frame", "max_length"],
+    "WorkflowIOVideoInput": ["start_frame", "end_frame", "max_length", "enabled_by"],
 }
 
 

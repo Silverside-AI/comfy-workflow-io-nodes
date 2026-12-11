@@ -1,7 +1,7 @@
 name: Alpha cleanup
 
-# Deletes a branch's alpha pre-release (see release.yml) when its pull request
-# closes, merged or not.
+# Deletes a branch's alpha pre-release and its contract package tag (see
+# alpha.yml) when its pull request closes, merged or not.
 
 on:
   pull_request:
@@ -21,6 +21,7 @@ jobs:
     steps:
       - name: Delete the alpha and its tag
         run: |
-          # Same slug as release.yml
+          # Same slug as alpha.yml
           SLUG=$(echo "$BRANCH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//' | cut -c1-60 | sed -E 's/-+$//')
           gh release delete "alpha-$SLUG" --cleanup-tag --yes --repo "${{ github.repository }}" || true
+          gh api -X DELETE "repos/${{ github.repository }}/git/refs/tags/contract-alpha-$SLUG" || true

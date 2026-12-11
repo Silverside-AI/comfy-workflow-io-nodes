@@ -1,6 +1,6 @@
 [project]
 name = "comfy-workflow-io-nodes"
-version = "0.1.0"
+version = "0.1.5"
 description = "ComfyUI custom nodes that declare a workflow's API contract in the graph"
 requires-python = ">=3.10"
 dependencies = []

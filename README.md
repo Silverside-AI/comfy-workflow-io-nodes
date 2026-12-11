@@ -40,6 +40,8 @@ Docs: [Vision](docs/vision.md) ·
 Every input shares `param_name` (the API key), `required`, `description`,
 `example`, `advanced`, `group`, `order`. `value_type` says what a value means,
 never how to show it; see the [contract doc](docs/comfy-json-ui-contract.md#value_type-vocabulary).
+The optional `enabled_by` names the `param_name` of an `enables` Bool: the app
+shows the input only while that Bool is on (see [`enabled_by`](docs/comfy-json-ui-contract.md#enabled_by-an-input-shown-only-while-a-bool-is-on)).
 
 ### Editing nodes (`Workflow IO/Inputs`)
 
@@ -83,10 +85,12 @@ cold start in the other if its nodes are missing.
 
 ## Development
 
-Same flow as the Brand Brain repos, except this one has only **`main`** (no
-`develop` or staging): alphas take staging's place.
+Same flow as [LoRA-forge](https://github.com/Silverside-AI/LoRA-forge):
+**`develop`** is the default branch and takes every PR; **`main`** only moves
+when a release merges into it, so `main` is always the latest release. There's
+no staging: alphas take its place.
 
-1. Branch from the latest `main` with the Linear ticket's branch name.
+1. Branch from the latest `develop` with the Linear ticket's branch name.
 2. Change the nodes, then run the checks:
 
    ```bash
@@ -100,37 +104,57 @@ Same flow as the Brand Brain repos, except this one has only **`main`** (no
    hook: `pip install pre-commit && pre-commit install`.
 3. Add a line to [CHANGELOG.md](CHANGELOG.md) if the change affects what
    workflows can contain or what Brand Brain must handle.
-4. Open a PR into `main` titled `SIL-1234: <ticket title>`. **Saved workflows**
-   must pass, and Bugbot reviews it.
+4. Open a PR into `develop` titled `SIL-1234: <ticket title>`. **Saved
+   workflows** must pass, and Bugbot reviews it.
 5. Optional: if local testing isn't enough, publish an **alpha** from the
    branch before merging (see [Releasing](#releasing)), upload its zip to
    `silverside-comfyui/brand-brain-dev`, and check the change there. When
    local testing already covers the change, skip this step.
-6. Once Bugbot approves the PR, merge it.
-7. Run the release action from `main` (`patch` unless the change calls for
-   `minor` or `major`).
+6. Once Bugbot approves the PR, merge it into `develop`.
+7. Release: run **Create Release Branch** (`patch` unless the change calls for
+   `minor` or `major`). The bot opens the `release: <version>` PR into `main`,
+   so GitHub holds its **Saved workflows** run: click **Approve and run
+   workflows** on the PR. Bugbot reviews it on its own. Once both pass, merge
+   it with a merge commit.
 8. Roll the release out: upload its zip to the Comfy editor and runner (or pin
-   the build to the latest commit, see [Install](#install)), and,
-   if the contract changed, copy the release's `workflow-io-contract.ts` over
-   `src/lib/workflow-io/contract.generated.ts` in
-   [LoRA-forge](https://github.com/Silverside-AI/LoRA-forge) (a PR into
-   `develop`).
+   the build to the latest commit on `main`, see [Install](#install)), and,
+   if the contract changed, bump `#contract-v<version>` for
+   `@silverside-ai/workflow-io-contract` in the `package.json` of
+   [LoRA-forge](https://github.com/Silverside-AI/LoRA-forge) and run
+   `npm install` (a PR into `develop`).
 
 ## Releasing
 
-The **Publish Comfy nodes and BB contract** action (Actions → Run workflow)
-creates a GitHub Release with two files:
+Releases go from `develop` to `main` through a release branch, as in
+LoRA-forge (Actions → Run workflow):
+
+| Action | Run from | Result |
+|--------|----------|--------|
+| **Create Release Branch** (`patch` default / `minor` / `major`) | any (always uses `develop`) | Bumps `version` in `pyproject.toml` on `develop`, cuts `release/<version>` from it and opens the PR `release: <version>` into `main`, listing the PRs it includes. Stops if a release PR is already open or `develop` has no changes from `main`. |
+| **Post Release** | runs by itself when a `release/*` PR merges into `main` | Tags `v<version>`, creates the GitHub Release with the PR's list as notes, pushes the contract package to `contract-v<version>`, and merges `main` back into `develop`. |
+| **Publish alpha** | any branch | Pre-release `alpha-<branch>`, versioned `<latest>+alpha.<branch>.<sha>`, and contract package `contract-alpha-<branch>`. Both replaced on each run, linked in a comment on the branch's PR, deleted when the PR closes (**Alpha cleanup**). |
+
+A release and an alpha both carry two files:
 
 - `comfy-workflow-io-nodes-<version>.zip`: the node pack to upload to Comfy.
 - `workflow-io-contract.ts`: the TypeScript contract generated from the nodes
-  (`scripts/generate_workflow_io_contract.py`). Brand Brain keeps a copy of it
-  at `src/lib/workflow-io/contract.generated.ts`; its header names the
-  release it came from.
+  (`scripts/generate_workflow_io_contract.py`); its header names the release
+  it came from.
 
-| `release` | Run from | Result |
-|-----------|----------|--------|
-| `alpha` | any branch | Pre-release `alpha-<branch>`, versioned `<latest>+alpha.<branch>.<sha>`. Replaced on each run, linked in a comment on the branch's PR, deleted when the PR closes (**Alpha cleanup**). |
-| `patch` (default) / `minor` / `major` | `main` only | Bumps the latest `v*` tag (`v0.1.0` → `v0.1.1` for a patch) and creates that release with generated notes. |
+The same contract is also an npm package, `@silverside-ai/workflow-io-contract`
+(compiled `.js` and `.d.ts`, plus the `.ts`), that isn't published to a
+registry (its `"private": true` makes `npm publish` refuse it): `scripts/push_contract_package.sh` commits it on the `contract`
+branch and tags it `contract-v<version>` (an alpha's tag is
+`contract-alpha-<branch>`, on no branch). Brand Brain installs it from git:
 
-The run summary links the zip and contract. After a release, roll it out as in
+```json
+"@silverside-ai/workflow-io-contract": "github:Silverside-AI/comfy-workflow-io-nodes#contract-v0.1.5"
+```
+
+and `src/lib/workflow-io/contract.generated.ts` re-exports it, so rolling out a
+contract change is bumping that tag. Its lockfile pins the tag's commit; a
+release tag never moves, but an alpha's does, so run `npm install` again after
+each alpha.
+
+The run summary links the zip and contract and names the package tag. After a release, roll it out as in
 step 8 of [Development](#development).

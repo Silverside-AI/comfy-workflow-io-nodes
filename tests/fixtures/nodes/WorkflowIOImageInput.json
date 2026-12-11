@@ -9,7 +9,8 @@
     "example",
     "advanced",
     "group",
-    "order"
+    "order",
+    "enabled_by"
   ],
   "outputs": [
     "IMAGE",

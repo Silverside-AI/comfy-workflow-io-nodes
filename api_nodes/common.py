@@ -77,6 +77,30 @@ def value_type_widget(kind: str) -> dict:
     }
 
 
+def enabled_by_widget() -> dict:
+    """The optional ``enabled_by`` widget, for an input node's ``optional`` section.
+
+    The ``param_name`` of a Bool input whose ``value_type`` is ``enables``: the
+    app shows this input only while that Bool is on. Empty (the default) means
+    always shown. Optional so workflows saved before a node had it keep passing
+    ComfyUI's validation.
+
+    The syntax leaves room for conditions on other inputs later (e.g.
+    ``mode=custom`` for an Enum option), so a ``param_name`` used here should
+    not contain ``=``.
+    """
+    return {
+        "enabled_by": (
+            "STRING",
+            {
+                "default": "",
+                "tooltip": "param_name of a Bool input set to 'enables'. The app shows this input only while that "
+                           "Bool is on. Empty = always shown.",
+            },
+        ),
+    }
+
+
 def meta_widgets(default_required: bool = True) -> dict:
     """The metadata widgets shared by every input node.
 

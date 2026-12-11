@@ -9,6 +9,14 @@ the git log.
 A date here isn't a deploy date: the runner and editor run whatever `main` was
 when their image was built.
 
+## 2026-12-11
+
+- Every Workflow IO input: optional `enabled_by`, the `param_name` of an `enables` Bool; Brand Brain shows the input only while that Bool is on, and always if the name matches no such Bool. In ComfyUI it's a dropdown of the graph's `enables` Bools. Saved workflows unaffected. ([#26](https://github.com/Silverside-AI/comfy-workflow-io-nodes/pull/26))
+
+## 2026-12-04
+
+- Releases push the contract as an npm package, `@silverside-ai/workflow-io-contract`, to the tag `contract-v<version>` (alphas to `contract-alpha-<branch>`), so Brand Brain installs it from git and rolls out a contract change by bumping that tag in its `package.json` instead of copying `workflow-io-contract.ts`.
+
 ## 2026-12-02
 
 - Bool Input: optional `value_type` (`none` or `enables`: the Bool turns a step of the workflow on or off, so Brand Brain can show it as a switch). Saved workflows unaffected. ([#20](https://github.com/Silverside-AI/comfy-workflow-io-nodes/pull/20))
