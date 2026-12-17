@@ -75,12 +75,37 @@ jobs:
       - name: Build release notes
         env:
           ZIP: ${{ steps.version.outputs.zip }}
-          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_PR: ${{ github.event.pull_request.number }}
         run: |
+          # List the PRs that landed since the previous release tag, as in
+          # brand-brain-design-system. Not the release PR's body: Bugbot and
+          # anyone else editing that PR would end up in the release.
+          VERSION="${{ steps.version.outputs.version }}"
+          # Only release tags: contract-v*, alpha-* and others also exist.
+          PREV=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "v$VERSION^" 2>/dev/null || true)
+          if [ -n "$PREV" ]; then
+            RANGE="$PREV..HEAD"
+          else
+            RANGE="HEAD"
+          fi
+
           {
             echo "Upload \`$ZIP\` to Comfy. The \"Source code\" archives below are the whole repo, added by GitHub to every release."
             echo
-            echo "$PR_BODY"
+            echo "## What's included in $VERSION"
+            echo
+            git log "$RANGE" --pretty=format:"%s%n" \
+              | { grep -oE '#[0-9]+' || true; } \
+              | { grep -oE '[0-9]+' || true; } \
+              | sort -un \
+              | while read -r pr_num; do
+                  if [ "$pr_num" = "$RELEASE_PR" ]; then
+                    continue
+                  fi
+                  gh pr view "$pr_num" --json number,title \
+                    --jq '"- #\(.number) \(.title)"' 2>/dev/null || true
+                done
           } > release-notes.txt
 
       - name: Create GitHub Release
