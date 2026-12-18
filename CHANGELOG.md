@@ -13,6 +13,10 @@ when their image was built.
 
 - New **SVG Output** node (`WorkflowIOSVGOutput`): saves an SVG (e.g. from Recraft Vectorize) as `<name>.svg` under the `images` UI key, like core Save SVG but with a controlled filename and without the prompt metadata Save SVG writes into the file. Brand Brain stores it like other SVG outputs. (SIL-2202)
 
+## 2026-12-18
+
+- Image Input: an optional input left empty outputs no image instead of failing, so nodes that take it as an optional input (reference slots) run without it; a required one left empty raises "no image was given" instead of trying to open the input folder. Saved workflows unaffected.
+
 ## 2026-12-11
 
 - Every Workflow IO input: optional `enabled_by`, the `param_name` of an `enables` Bool; Brand Brain shows the input only while that Bool is on, and always if the name matches no such Bool. In ComfyUI it's a dropdown of the graph's `enables` Bools. Saved workflows unaffected. ([#26](https://github.com/Silverside-AI/comfy-workflow-io-nodes/pull/26))
