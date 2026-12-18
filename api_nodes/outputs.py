@@ -330,9 +330,10 @@ class WorkflowIOSVGOutput:
         for i, data in enumerate(files):
             stem = basename if len(files) == 1 else f"{basename}_{i + 1}"
             fname, fpath = _output_path(out_dir, stem, "svg")
-            data.seek(0)
+            # getvalue() leaves the stream position alone, so nodes reading
+            # the passed-through SVG after this one still see the whole file.
             with open(fpath, "wb") as f:
-                f.write(data.read())
+                f.write(data.getvalue())
             results.append({"filename": fname, "subfolder": "", "type": "output"})
 
         return {"ui": {"images": results}, "result": (svg,)}
