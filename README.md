@@ -63,6 +63,7 @@ behaviour: [docs/editing-nodes.md](docs/editing-nodes.md).
 | Image Output | IMAGE | png/jpg/webp |
 | Video Output | VIDEO | audio preserved; `codec` (auto/h264/av1/prores, ComfyUI 0.44+) and a wirable `video_format` (MP4, ProRes, WebM, MKV) |
 | 3D Output | FILE_3D | GLB, glTF, FBX, OBJ, STL in their own format, under the `3d` UI key |
+| SVG Output | SVG | `.svg` as it came (no prompt metadata, unlike core Save SVG), under the `images` UI key |
 | Text Output | STRING | a UTF-8 `.txt` returned as a `file` output; `action` + `fills` make it an app button such as **Suggest prompt** ([actions](docs/comfy-json-ui-contract.md#actions-a-step-the-app-runs-before-the-real-run-suggest-prompt)) |
 
 Outputs are `OUTPUT_NODE`s that pass their input through, so they can sit

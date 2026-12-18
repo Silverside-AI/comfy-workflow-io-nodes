@@ -18,6 +18,7 @@ from .outputs import (
     WorkflowIOImageOutput,
     WorkflowIOVideoOutput,
     WorkflowIO3DOutput,
+    WorkflowIOSVGOutput,
     WorkflowIOTextOutput,
 )
 
@@ -41,6 +42,7 @@ NODE_CLASS_MAPPINGS = {
     "WorkflowIOImageOutput": WorkflowIOImageOutput,
     "WorkflowIOVideoOutput": WorkflowIOVideoOutput,
     "WorkflowIO3DOutput": WorkflowIO3DOutput,
+    "WorkflowIOSVGOutput": WorkflowIOSVGOutput,
     "WorkflowIOTextOutput": WorkflowIOTextOutput,
 }
 
@@ -62,6 +64,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "WorkflowIOImageOutput": "Workflow IO Image Output",
     "WorkflowIOVideoOutput": "Workflow IO Video Output",
     "WorkflowIO3DOutput": "Workflow IO 3D Output",
+    "WorkflowIOSVGOutput": "Workflow IO SVG Output",
     "WorkflowIOTextOutput": "Workflow IO Text Output",
 }
 
