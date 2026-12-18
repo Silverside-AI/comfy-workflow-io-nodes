@@ -281,6 +281,64 @@ class WorkflowIO3DOutput:
         }
 
 
+class WorkflowIOSVGOutput:
+    """Save an SVG (the SVG type, e.g. from Recraft Vectorize Image or
+    Recraft's SVG generators) with a controlled filename and return it.
+
+    Unlike ComfyUI core's Save SVG, it writes the SVG as it came, without the
+    run's prompt and workflow in a ``<metadata>`` block: those would hand every
+    downloader the graph's system prompts. Reported under the ``images`` UI key
+    like Save SVG, so the editor previews it and the runner returns it as an
+    image named ``<name>.svg``. Several SVGs in one batch get ``_1``, ``_2``...
+    Passes the SVG through so it can sit mid-graph.
+    """
+
+    CATEGORY = CATEGORY_OUTPUT
+    FUNCTION = "run"
+    OUTPUT_NODE = True
+    RETURN_TYPES = ("SVG",)
+    RETURN_NAMES = ("svg",)
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "svg": ("SVG",),
+                "output_name": ("STRING", {
+                    "default": "svg",
+                    "tooltip": "API output name/key. Also the fallback filename if no template/wire is set.",
+                }),
+                "filename_template": ("STRING", {"default": "", "tooltip": "Static filename (no extension)."}),
+                "include": ("BOOLEAN", {"default": True,
+                                        "tooltip": "If false, this output is produced in-graph but NOT returned to the caller."}),
+            },
+            "optional": {
+                "filename": ("STRING", {"forceInput": True, "tooltip": "Dynamic filename (no extension). Takes priority."}),
+            },
+        }
+
+    def run(self, svg, output_name, filename_template, include, filename=""):
+        if not include:
+            return {"ui": {"images": []}, "result": (svg,)}
+
+        import folder_paths
+
+        out_dir = folder_paths.get_output_directory()
+        basename = _resolve_basename(filename, filename_template, output_name)
+        files = list(svg.data)
+        results = []
+        for i, data in enumerate(files):
+            stem = basename if len(files) == 1 else f"{basename}_{i + 1}"
+            fname, fpath = _output_path(out_dir, stem, "svg")
+            # getvalue() leaves the stream position alone, so nodes reading
+            # the passed-through SVG after this one still see the whole file.
+            with open(fpath, "wb") as f:
+                f.write(data.getvalue())
+            results.append({"filename": fname, "subfolder": "", "type": "output"})
+
+        return {"ui": {"images": results}, "result": (svg,)}
+
+
 class WorkflowIOTextOutput:
     """Return text to the caller (a written prompt, a caption, a description).
 
