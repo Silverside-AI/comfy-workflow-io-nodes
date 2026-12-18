@@ -221,6 +221,11 @@ class WorkflowIOImageInput(_WorkflowIOInputBase):
     uploaded bytes to that directory and sets ``value`` to the filename per
     request.
 
+    An optional input (``required`` off) left empty outputs no image (None for
+    both outputs), so a node that takes it as an optional input, such as a
+    reference image slot, runs without it. A node that needs the image fails
+    as it would without it. A required input left empty raises a clear error.
+
     Outputs (IMAGE, MASK) just like LoadImage so it drops into existing graphs.
     """
 
@@ -244,13 +249,20 @@ class WorkflowIOImageInput(_WorkflowIOInputBase):
     RETURN_TYPES = ("IMAGE", "MASK")
     RETURN_NAMES = ("image", "mask")
 
-    def run(self, param_name, value, accepted_formats="", max_size_mb=100, **_meta):
+    def run(self, param_name, value, accepted_formats="", max_size_mb=100, required=True, **_meta):
+        if not (value or "").strip():
+            # No file. Optional: hand on no image, so nodes that take it as an optional input (a reference
+            # image) run without it. Required: say so, rather than failing to open the input folder itself.
+            if not required:
+                return (None, None)
+            raise ValueError(f"WorkflowIOImageInput '{param_name}': no image was given, and it is required.")
+
         import numpy as np
         import torch
         from PIL import Image, ImageOps
         import folder_paths
 
-        path = folder_paths.get_annotated_filepath(value) if value else ""
+        path = folder_paths.get_annotated_filepath(value)
         if not path or not os.path.exists(path):
             # Fall back to the input dir directly (the runner writes there).
             path = os.path.join(folder_paths.get_input_directory(), value)
