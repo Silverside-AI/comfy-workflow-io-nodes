@@ -20,6 +20,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TS_PATH = REPO_ROOT / "dist" / "workflow-io-contract.ts"
+# Brand Brain's API shapes (a workflow as GET /api/comfy-workflows returns it): written by hand, appended as is.
+API_WORKFLOW_TS = REPO_ROOT / "scripts" / "contract_api_workflow.ts"
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
@@ -129,6 +131,8 @@ def render_typescript(release: str | None = None) -> str:
         "export const WORKFLOW_IO_CONTRACT = "
         + json.dumps({"generatorVersion": GENERATOR_VERSION, "nodeSchema": NODE_SCHEMA}, indent=2)
         + " as const;",
+        "",
+        API_WORKFLOW_TS.read_text().rstrip("\n"),
         "",
     ]
     return "\n".join(lines)

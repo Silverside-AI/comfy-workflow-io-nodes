@@ -138,7 +138,9 @@ LoRA-forge (Actions → Run workflow):
 A release and an alpha both carry two files:
 
 - `comfy-workflow-io-nodes-<version>.zip`: the node pack to upload to Comfy.
-- `workflow-io-contract.ts`: the TypeScript contract generated from the nodes
+- `workflow-io-contract.ts`: the TypeScript contract generated from the nodes, followed by the types of a
+  workflow as Brand Brain's API returns it (`WorkflowIoApiWorkflow`, written by hand in
+  `scripts/contract_api_workflow.ts`)
   (`scripts/generate_workflow_io_contract.py`); its header names the release
   it came from.
 
@@ -152,7 +154,7 @@ branch and tags it `contract-v<version>` (an alpha's tag is
 "@silverside-ai/workflow-io-contract": "github:Silverside-AI/comfy-workflow-io-nodes#contract-v0.1.5"
 ```
 
-and `src/lib/workflow-io/contract.generated.ts` re-exports it, so rolling out a
+and imports it from there (so does its design system, `brand-brain-design-system`), so rolling out a
 contract change is bumping that tag. Its lockfile pins the tag's commit; a
 release tag never moves, but an alpha's does, so run `npm install` again after
 each alpha.

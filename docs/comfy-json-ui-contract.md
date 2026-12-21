@@ -96,7 +96,8 @@ WorkflowIOTextInput node "2"  ->  api_config.mappings["prompt"] = {
 
 WorkflowIOFloatInput node "5"  ->  api_config.mappings["strength"] = {
     node_id: "5", field: "value", type: "float", ...,
-    min: 0, max: 1, step: 0.05, value_type: "strength",   # "none" when absent
+    limit: {min: 0, max: 1, enabled: true}, step: 0.05,
+    value_type: "strength",          # "none" when absent
     enabled_by: "Upscale" }        # shown only while the Upscale Bool is on; absent = always
 
 WorkflowIOVideoInput node "6"  ->  api_config.mappings["video"] = {
@@ -106,8 +107,8 @@ WorkflowIOVideoInput node "6"  ->  api_config.mappings["video"] = {
 
 WorkflowIOImageOutput node "8"  ->  api_config.output_nodes = ["8", ...]
 
-WorkflowIOTextOutput node "9" with action  ->  api_config.actions["Suggest prompt"] = {
-    node_id: "9", fills: "prompt", inputs: ["video", "reference_image"] }
+WorkflowIOTextOutput node "9" with action  ->  api_config.actions = [{
+    node_id: "9", label: "Suggest prompt", fills: "prompt", inputs: ["video", "reference_image"] }, ...]
     # left out of output_nodes and of the normal run's workflow
 ```
 
@@ -122,7 +123,8 @@ longer range that still arrives is cut short at its end.
 Because `output_nodes` is emitted as an allowlist (not a rename map), the runner
 returns each output with the exact filename the node saved — no server-side
 renaming. See [`examples/sample_api_workflow.json`](../examples/sample_api_workflow.json)
-for the full exported shape the parser consumes.
+for the full exported shape the parser consumes. What the app receives in the end, a workflow as
+`GET /api/comfy-workflows` returns it, is typed in the TypeScript contract (`WorkflowIoApiWorkflow`).
 
 ## Actions: a step the app runs before the real run (Suggest prompt)
 

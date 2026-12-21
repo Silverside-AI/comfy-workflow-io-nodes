@@ -9,6 +9,10 @@ the git log.
 A date here isn't a deploy date: the runner and editor run whatever `main` was
 when their image was built.
 
+## 2026-12-21
+
+- The TypeScript contract also describes a workflow as Brand Brain's `GET /api/comfy-workflows` returns it (`WorkflowIoApiWorkflow`, with `api_config`'s mappings, actions and `enabled_by`), so Brand Brain and its design system import these types instead of keeping copies. No node changes. (SIL-2212)
+
 ## 2026-12-17
 
 - New **SVG Output** node (`WorkflowIOSVGOutput`): saves an SVG (e.g. from Recraft Vectorize) as `<name>.svg` under the `images` UI key, like core Save SVG but with a controlled filename and without the prompt metadata Save SVG writes into the file. Brand Brain stores it like other SVG outputs. (SIL-2202)
